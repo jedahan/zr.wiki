@@ -28,3 +28,32 @@ This was tested with `env ZSH_PROF= zsh -ic zprof`
 ```shell
 1)    1         161.36   161.36   55.27%    161.36   161.36   55.27%  init_zr
 ```
+
+### Speeding up with single load
+
+Instead of loading and re-saving ~/.zr/init.zsh on every add, zr 0.4.5 supports a single command style source:
+
+```zsh
+function init_zr {
+  zr load sorin-ionescu/prezto modules/git/alias.zsh \
+  sorin-ionescu/prezto modules/history/init.zsh  \
+  sorin-ionescu/prezto modules/osx/init.zsh      \
+  sorin-ionescu/prezto modules/homebrew/init.zsh \
+  junegunn/fzf shell/key-bindings.zsh            \
+  zsh-users/zsh-autosuggestions                  \
+  zdharma/fast-syntax-highlighting               \
+  zsh-users/zsh-history-substring-search         \
+  molovo/tipz                                    \
+  changyuheng/zsh-interactive-cd                 \
+  frmendes/geometry                              \
+  jedahan/geometry-hydrate
+}
+```
+
+This is about twice as fast taking 75/200ms (37%), down from 160/290ms (55%). Of course, reading ~/.zr/init.zsh directly is always faster.
+
+```zsh
+ ▲ ~ time env ZSH_PROF= zsh -i -c "zprof" | grep init_zr
+ 1)    1          74.95    74.95   37.63%     74.95    74.95   37.63%  init_zr
+env ZSH_PROF= zsh -i -c "zprof"  0.18s user 0.12s system 95% cpu 0.311 total
+```
